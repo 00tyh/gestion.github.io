@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Afififafood - Gestion Restaurant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Page de Connexion/Inscription -->
+    <div id="authPage" class="auth-page">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🍝 Afififafood</h1>
+                <p>Système de Gestion Restaurant</p>
+            </div>
+            
+            <!-- Formulaire de Connexion -->
+            <div id="loginForm" class="auth-form active">
+                <h2>Connexion</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Se connecter</button>
+                </form>
+                <p class="auth-switch">Pas encore inscrit ? <a href="#" onclick="showRegister()">Créer un compte</a></p>
+            </div>
+
+            <!-- Formulaire d'Inscription -->
+            <div id="registerForm" class="auth-form">
+                <h2>Inscription</h2>
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="regUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="regPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rôle</label>
+                        <select id="regRole" required>
+                            <option value="Caissier">Caissier</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">S'inscrire</button>
+                </form>
+                <p class="auth-switch">Déjà inscrit ? <a href="#" onclick="showLogin()">Se connecter</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application principale -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🍝 Afififafood</h1>
+                <p id="userInfo"></p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" onclick="showPage('accueil')" class="nav-item active" data-page="accueil">
+                    <span class="icon">🏠</span> Accueil
+                </a>
+                <a href="#" onclick="showPage('commande')" class="nav-item" data-page="commande">
+                    <span class="icon">🛒</span> Commande
+                </a>
+                <a href="#" onclick="showPage('menu')" class="nav-item" data-page="menu">
+                    <span class="icon">📋</span> Menu
+                </a>
+                <a href="#" onclick="showPage('stock')" class="nav-item" data-page="stock">
+                    <span class="icon">📦</span> Stock
+                </a>
+                <a href="#" onclick="showPage('journal')" class="nav-item" data-page="journal">
+                    <span class="icon">📊</span> Journal des Ventes
+                </a>
+                <a href="#" onclick="showPage('stats')" class="nav-item" data-page="stats">
+                    <span class="icon">📈</span> Statistiques
+                </a>
+                <a href="#" onclick="showPage('utilisateurs')" class="nav-item" data-page="utilisateurs" id="userManagementNav" style="display: none;">
+                    <span class="icon">👥</span> Utilisateurs
+                </a>
+            </nav>
+            <button onclick="logout()" class="btn-logout">Déconnexion</button>
+        </aside>
+
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Page Accueil -->
+            <div id="page-accueil" class="page active">
+                <div class="page-header">
+                    <h2>Tableau de Bord</h2>
+                    <p class="date" id="currentDate"></p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card stat-card">
+                        <h3>Ventes du Jour</h3>
+                        <p class="stat-value" id="dailySales">0 F</p>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Nombre de Commandes</h3>
+                        <p class="stat-value" id="dailyOrders">0</p>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Panier Moyen</h3>
+                        <p class="stat-value" id="avgBasket">0 F</p>
+                    </div>
+                </div>
+
+                <div id="stockAlerts" class="alerts-section"></div>
+
+                <div class="card">
+                    <h3>Dernières Commandes</h3>
+                    <div id="recentOrders"></div>
+                </div>
+            </div>
+
+            <!-- Page Commande -->
+            <div id="page-commande" class="page">
+                <div class="page-header">
+                    <h2>Nouvelle Commande</h2>
+                </div>
+
+                <div class="commande-layout">
+                    <div class="menu-selection">
+                        <div class="search-filter">
+                            <input type="text" id="searchMenu" placeholder="Rechercher un article..." oninput="filterMenu()">
+                            <select id="categoryFilter" onchange="filterMenu()">
+                                <option value="">Toutes les catégories</option>
+                                <option value="Spaghetti">Spaghetti</option>
+                                <option value="Café">Café</option>
+                                <option value="Boissons">Boissons</option>
+                                <option value="Eau">Eau</option>
+                                <option value="Garba">Garba</option>
+                            </select>
+                        </div>
+                        <div id="menuItems" class="menu-items-grid"></div>
+                    </div>
+
+                    <div class="cart-section">
+                        <h3>Panier</h3>
+                        <div id="cart" class="cart-items"></div>
+                        <div class="cart-summary">
+                            <div id="categoryTotals"></div>
+                            <div class="total-line">
+                                <strong>TOTAL GLOBAL:</strong>
+                                <strong id="cartTotal">0 F</strong>
+                            </div>
+                        </div>
+                        <button onclick="validateOrder()" class="btn-primary btn-block">Valider la Commande</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Menu -->
+            <div id="page-menu" class="page">
+                <div class="page-header">
+                    <h2>Gestion du Menu</h2>
+                    <button onclick="showAddItemModal()" class="btn-primary" id="addMenuItemBtn" style="display: none;">+ Ajouter un article</button>
+                </div>
+
+                <div id="menuManagement" class="menu-management"></div>
+            </div>
+
+            <!-- Page Stock -->
+            <div id="page-stock" class="page">
+                <div class="page-header">
+                    <h2>Gestion des Stocks</h2>
+                </div>
+                <div id="stockManagement" class="stock-management"></div>
+            </div>
+
+            <!-- Page Journal des Ventes -->
+            <div id="page-journal" class="page">
+                <div class="page-header">
+                    <h2>Journal des Ventes</h2>
+                    <div class="journal-actions">
+                        <input type="date" id="filterDate" onchange="filterJournal()">
+                        <button onclick="exportCSV()" class="btn-secondary">📥 Exporter CSV</button>
+                    </div>
+                </div>
+                <div id="salesJournal"></div>
+            </div>
+
+            <!-- Page Statistiques -->
+            <div id="page-stats" class="page">
+                <div class="page-header">
+                    <h2>Statistiques</h2>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="card">
+                        <h3>Ventes des 7 derniers jours</h3>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+
+                    <div class="card">
+                        <h3>Performance par Catégorie</h3>
+                        <div id="categoryStats"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Top 10 Meilleures Ventes</h3>
+                        <div id="topSales"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Panier Moyen</h3>
+                        <p class="stat-value" id="globalAvgBasket">0 F</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Utilisateurs (Admin uniquement) -->
+            <div id="page-utilisateurs" class="page">
+                <div class="page-header">
+                    <h2>Gestion des Utilisateurs</h2>
+                </div>
+                <div id="usersList"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal pour ajouter un article au menu -->
+    <div id="addItemModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddItemModal()">&times;</span>
+            <h2>Ajouter un Article</h2>
+            <form onsubmit="addMenuItem(event)">
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Prix (F)</label>
+                    <input type="number" id="itemPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select id="itemCategory" required>
+                        <option value="Spaghetti">Spaghetti</option>
+                        <option value="Café">Café</option>
+                        <option value="Boissons">Boissons</option>
+                        <option value="Eau">Eau</option>
+                        <option value="Garba">Garba</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Stock Initial</label>
+                    <input type="number" id="itemStock" value="50" required>
+                </div>
+                <div class="form-group">
+                    <label>Seuil Minimum</label>
+                    <input type="number" id="itemMinStock" value="10" required>
+                </div>
+                <button type="submit" class="btn-primary">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Zone d'impression cachée -->
+    <div id="printArea" style="display: none;"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
